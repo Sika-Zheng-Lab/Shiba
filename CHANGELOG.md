@@ -2,6 +2,12 @@
 
 All notable changes to this Shiba project will be documented in this file.
 
+## [v1.0.1] - 2026-12-31
+
+### Fixed
+
+- Fixed GTF event discovery on multiprocessing start methods that do not inherit parent state, including the macOS default (spawn), by initializing annotation data in each worker ([#105](https://github.com/Sika-Zheng-Lab/Shiba/issues/105), [#106](https://github.com/Sika-Zheng-Lab/Shiba/pull/106)).
+
 ## [v1.0.0] - 2026-11-13
 
 > [!IMPORTANT]

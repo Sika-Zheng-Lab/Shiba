@@ -13,7 +13,7 @@
 [![Docker Image Size](https://img.shields.io/docker/image-size/naotokubota/shiba)](https://hub.docker.com/r/naotokubota/shiba)
 [![NAR](https://img.shields.io/badge/NAR-10.1093/nar/gkaf098-0B3B58)](https://academic.oup.com/nar/article/53/4/gkaf098/8042001)
 
-# Shiba (v1.0.0) <img src="https://raw.githubusercontent.com/Sika-Zheng-Lab/Shiba/main/img/Shiba_icon.png" width=40% align="right">
+# Shiba (v1.0.1) <img src="https://raw.githubusercontent.com/Sika-Zheng-Lab/Shiba/main/img/Shiba_icon.png" width=40% align="right">
 
 A versatile computational method for systematic identification of differential RNA splicing. Shiba/scShiba can quantify and identify differential splicing events (DSEs) from bulk RNA-seq data and single-cell RNA-seq data. Shiba and scShiba are also implemented as [Snakemake](https://snakemake.readthedocs.io/en/stable/) workflows, SnakeShiba and SnakeScShiba, respectively.
 
@@ -62,9 +62,9 @@ conda install -c conda-forge -c bioconda tosa=1.0.0 \
   r-glmmtmb=1.1.13 r-tmb=1.9.19 r-jsonlite=2.0 openpyxl=3.1
 ```
 
-If Bioconda has not yet published Shiba v1.0.0, these dependencies alone do not
+If Bioconda has not yet published the Shiba version you need, these dependencies alone do not
 upgrade the Shiba code. Use the [source installation instructions](docs/installation.md#source-checkout)
-with the v1.0.0 release checkout and its `environment.yml` until the package is available.
+with the matching release checkout and its `environment.yml` until the package is available.
 The source environment also supplies the matching Python, plotting, and expression-analysis dependencies.
 
 See the [installation guide](docs/installation.md) for other installation options.

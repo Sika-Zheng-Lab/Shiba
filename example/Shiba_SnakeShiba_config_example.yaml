@@ -3,7 +3,7 @@ workdir:
 # For factorial regression, use an image containing the checked-out backend
 # and R/glmmTMB + jsonlite; see docs/installation.md for local Docker/SIF builds.
 container:
-  docker://naotokubota/shiba:v1.0.0
+  docker://naotokubota/shiba:v1.0.1
 gtf:
   /path/to/workdir/annotation.gtf
 experiment_table:

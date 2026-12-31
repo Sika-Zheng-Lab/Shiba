@@ -4,7 +4,7 @@
 # Matching templates: example/beta_binomial/{samples.tsv,Shiba_experiment.tsv,contrasts.json,predictions.json}
 # Replace all /path/to entries; paths must be accessible inside any container.
 workdir: /path/to/workdir/output
-container: docker://naotokubota/shiba:v1.0.0
+container: docker://naotokubota/shiba:v1.0.1
 gtf: /path/to/workdir/annotation.gtf
 experiment_table: /path/to/workdir/Shiba_experiment.tsv
 unannotated: true

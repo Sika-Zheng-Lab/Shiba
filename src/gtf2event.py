@@ -19,16 +19,16 @@ logger = logging.getLogger(__name__)
 This script converts a GTF file into a pandas DataFrame containing information about alternative splicing events.
 """
 
-# Module-level shared data for fork CoW (avoids pickling gtf_dic_split to workers)
+# Worker-local annotation data (fork inherits it copy-on-write; spawn initializes it).
 _shared_gtf_dic_split = None
 
 def _init_worker(gtf_dic_split):
-	"""Initializer for ProcessPoolExecutor workers — stores shared data in global."""
+	"""Initialize the annotation data for every worker start method."""
 	global _shared_gtf_dic_split
 	_shared_gtf_dic_split = gtf_dic_split
 
 def _event_task(event_fn, partition_idx):
-	"""Wrapper that reads from forked global, so only (fn, int) are pickled."""
+	"""Read the worker-local partition so tasks pickle only (fn, int)."""
 	return event_fn(_shared_gtf_dic_split[partition_idx])
 
 def get_args():
@@ -1381,10 +1381,6 @@ def main():
 
 	#################################### Event search #########################################
 
-	# Store shared data in module global for fork CoW access by worker processes
-	global _shared_gtf_dic_split
-	_shared_gtf_dic_split = gtf_dic_split
-
 	# Define all 8 event types and their metadata
 	EVENT_DEFS = [
 		("SE",    se,    ["exon", "intron_a", "intron_b", "intron_c", "strand", "gene_id", "gene_name"]),
@@ -1398,13 +1394,16 @@ def main():
 	]
 
 	# Submit ALL event×partition tasks to a SINGLE pool (eliminates 8 pool create/destroy cycles
-	# and 256 pickle round-trips — fork CoW gives workers access to gtf_dic_split via global)
+	# and repeated annotation serialization per task).
 	logger.info(f"Submitting all event search tasks to pool ({num_process} workers)...")
 	os.makedirs(output_dir, exist_ok=True)
 	output_df_dict = {}
 
-	# fork CoW: workers inherit _shared_gtf_dic_split from parent — no initializer needed
-	with concurrent.futures.ProcessPoolExecutor(max_workers=num_process) as executor:
+	# fork inherits initargs copy-on-write; spawn/forkserver need the initializer
+	# to receive the annotation once per worker rather than once per event task.
+	with concurrent.futures.ProcessPoolExecutor(
+		max_workers=num_process, initializer=_init_worker, initargs=(gtf_dic_split,)
+	) as executor:
 		# Submit all tasks: 8 event types × num_process partitions
 		# Heavy events (MSE, AFE, ALE) submitted first so they start immediately
 		submit_order = ["MSE", "AFE", "ALE", "MXE", "SE", "FIVE", "THREE", "RI"]
@@ -1437,9 +1436,6 @@ def main():
 			output_df_dict[event_name] = output_df
 			del output_df
 			logger.info(f"{event_name} search completed and exported.")
-
-	# Clear shared data
-	_shared_gtf_dic_split = None
 
 	logger.info("Event search completed.")
 
